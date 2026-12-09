@@ -419,6 +419,13 @@ public final class WaylandCompositor {
     public static native void nativeSetZoom(float zoom);
 
 
+    /** Applies a complete graphics profile atomically at the native effects-chain boundary. */
+    public static native void nativeSetGraphicsProfile(int scaling, int upscaleSharpness,
+            boolean casEnabled, int casSharpness, boolean hdrEnabled,
+            boolean debandEnabled, int debandStrength, float brightness,
+            float contrast, float gamma, float saturation, int aaMode,
+            boolean toon, boolean crt, boolean ntsc, String look);
+
     public static native void nativeSetUpscaler(int mode);
 
     public static native void nativeSetUpscaleSharpness(int sharpness);
