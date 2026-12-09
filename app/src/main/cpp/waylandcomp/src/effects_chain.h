@@ -32,6 +32,19 @@ VkImageView vkp_effects_framegen_image_view(VkImage img, int w, int h, VkFormat 
 
 void vkp_effects_set_formats(VkFormat scene_fmt, VkFormat target_fmt, int scene_is_pq);
 
+/* Atomic graphics policy snapshot. Values use the same units as the legacy setters. */
+struct vkp_graphics_profile {
+    int scaling;
+    int upscale_sharpness;
+    int cas_enabled, cas_sharpness;
+    int hdr_enabled;
+    int deband_enabled, deband_strength;
+    float brightness, contrast, gamma, saturation;
+    int aa_mode, toon, crt, ntsc;
+    const char *look;
+};
+void vkp_effects_set_profile(const struct vkp_graphics_profile *profile);
+
 void vkp_effects_set_scaling(int mode);
 void vkp_effects_set_upscale_sharpness(int pct);
 void vkp_effects_set_cas(int enabled, int pct);
