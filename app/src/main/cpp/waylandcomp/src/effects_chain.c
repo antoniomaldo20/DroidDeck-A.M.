@@ -118,6 +118,45 @@ void vkp_effects_set_look(const char *name) {
     set_end();
 }
 
+/* Apply a complete policy under one lock so a frame never observes a half-updated profile. */
+void vkp_effects_set_profile(const struct vkp_graphics_profile *p) {
+    if (!p) return;
+    int scaling = (p->scaling >= 0 && p->scaling <= 8) ? p->scaling : 0;
+    int sharp = p->upscale_sharpness < 0 ? 0 : p->upscale_sharpness > 100 ? 100 : p->upscale_sharpness;
+    int cas = p->cas_sharpness < 0 ? 0 : p->cas_sharpness > 100 ? 100 : p->cas_sharpness;
+    int deband = p->deband_strength < 0 ? 0 : p->deband_strength > 200 ? 200 : p->deband_strength;
+    float brightness = clampf(p->brightness, -100.0f, 100.0f);
+    float contrast = clampf(p->contrast, 0.0f, 200.0f);
+    float gamma = clampf(p->gamma, 0.1f, 5.0f);
+    float saturation = clampf(p->saturation, 0.0f, 200.0f);
+    int aa = (p->aa_mode >= 0 && p->aa_mode <= 2) ? p->aa_mode : 0;
+
+    set_begin();
+    g_set.scaling = scaling;
+    g_set.sharp_pct = sharp;
+    g_set.cas_on = p->cas_enabled ? 1 : 0;
+    g_set.cas_pct = cas;
+    g_set.hdr_on = p->hdr_enabled ? 1 : 0;
+    g_set.deband_on = p->deband_enabled ? 1 : 0;
+    g_set.deband_pct = deband;
+    g_set.color_on = !(brightness == 0.0f && contrast == 0.0f &&
+                       gamma == 1.0f && saturation == 100.0f);
+    g_set.b_raw = brightness;
+    g_set.c_raw = contrast;
+    g_set.s_raw = saturation;
+    g_set.brightness = clampf(brightness / 100.0f, -1.0f, 1.0f);
+    g_set.contrast = clampf(contrast / 100.0f, 0.0f, 2.0f);
+    g_set.gamma = gamma;
+    g_set.saturation = clampf(saturation / 100.0f, 0.0f, 2.0f);
+    g_set.aa_mode = aa;
+    g_set.toon = p->toon ? 1 : 0;
+    g_set.crt = p->crt ? 1 : 0;
+    g_set.ntsc = p->ntsc ? 1 : 0;
+    snprintf(g_set.look, sizeof(g_set.look), "%s",
+             p->look && *p->look ? p->look : "Off");
+    set_end();
+}
+
 static const char *scaling_name(int m) {
     static const char *n[] = {"None", "Linear", "Nearest", "SGSR", "FSR", "FSR Fit", "Sharpen", "NIS", "SGSR HQ"};
     return (m >= 0 && m <= 8) ? n[m] : "?";
