@@ -609,6 +609,36 @@ Java_com_droiddeck_launcher_wayland_WaylandCompositor_nativeSetScreenEffects(JNI
 }
 
 JNIEXPORT void JNICALL
+Java_com_droiddeck_launcher_wayland_WaylandCompositor_nativeSetGraphicsProfile(JNIEnv *env, jclass clazz,
+        jint scaling, jint upscaleSharpness, jboolean casEnabled, jint casSharpness,
+        jboolean hdrEnabled, jboolean debandEnabled, jint debandStrength,
+        jfloat brightness, jfloat contrast, jfloat gamma, jfloat saturation,
+        jint aaMode, jboolean toon, jboolean crt, jboolean ntsc, jstring look) {
+    (void)clazz;
+    const char *look_value = look ? (*env)->GetStringUTFChars(env, look, NULL) : NULL;
+    struct vkp_graphics_profile profile = {
+        .scaling = scaling,
+        .upscale_sharpness = upscaleSharpness,
+        .cas_enabled = casEnabled ? 1 : 0,
+        .cas_sharpness = casSharpness,
+        .hdr_enabled = hdrEnabled ? 1 : 0,
+        .deband_enabled = debandEnabled ? 1 : 0,
+        .deband_strength = debandStrength,
+        .brightness = brightness,
+        .contrast = contrast,
+        .gamma = gamma,
+        .saturation = saturation,
+        .aa_mode = aaMode,
+        .toon = toon ? 1 : 0,
+        .crt = crt ? 1 : 0,
+        .ntsc = ntsc ? 1 : 0,
+        .look = look_value
+    };
+    vkp_effects_set_profile(&profile);
+    if (look_value) (*env)->ReleaseStringUTFChars(env, look, look_value);
+}
+
+JNIEXPORT void JNICALL
 Java_com_droiddeck_launcher_wayland_WaylandCompositor_nativeSetCardboard(JNIEnv *env, jclass clazz, jboolean enabled,
         jint source, jfloat ipd, jfloat dist, jfloat width, jfloat k1, jfloat k2, jfloat fov, jfloat inset, jfloat chroma,
         jboolean mono, jfloat hz) {
